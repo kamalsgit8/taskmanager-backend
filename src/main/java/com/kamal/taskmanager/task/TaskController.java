@@ -10,59 +10,48 @@ import java.util.List;
 @RequestMapping("/api/tasks")
 
 public class TaskController {
-    private final TaskRepository repository;
+    private final TaskService service;
 
-    public TaskController(TaskRepository repository)
+    public TaskController(TaskService service)
     {
-        this.repository = repository;
+        this.service = service;
     }
+
     @GetMapping
     public List<Task> getAll(){
-        return repository.findAll();
+        return service.getAll();
     }
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getOne(@PathVariable Long id){
-        return repository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Task getOne(@PathVariable Long id){
+        return service.getById(id);
     }
 
     @PostMapping
-    public Task create(@RequestBody Task task){
-        return repository.save(task);
+    public Task create(@Valid @RequestBody Task task){
+        return service.create(task);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> update(@PathVariable Long id, @Valid @RequestBody Task updated) {
-        return repository.findById(id).map(task -> {
-            task.setTitle(updated.getTitle());
-            task.setDescription(updated.getDescription());
-            task.setCompleted(updated.isCompleted());
-            return ResponseEntity.ok(repository.save(task));
-
-        }).orElse(ResponseEntity.notFound().build());
+    public Task update(@PathVariable Long id, @Valid @RequestBody Task updated){
+        return service.update(id,updated);
     }
 
+
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id)
-    {
-        if (!repository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        repository.deleteById(id);
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<Void> delete(@PathVariable Long id){
+        service.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/completed")
-    public List<Task> getCompleted()
-    {
-        return repository.findByCompleted(true);
+    public List<Task> getCompleted(){
+        return service.getCompleted();
     }
 
     @GetMapping("/pending")
-    public List<Task> getPending()
-    {
-        return repository.findByCompleted(false);
+    public List<Task> getPending(){
+        return service.getPending();
     }
+
 
 }
